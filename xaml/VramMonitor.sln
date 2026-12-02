@@ -1,0 +1,21 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio 17
+Project("{8BC9FCEB-BF56-3C3B-9D0B-28C07CFE0FE8}") = "VramMonitor", "VramMonitor\VramMonitor.csproj", "{u1}"
+EndProject
+Project("{8BC9FCEB-BF56-3C3B-9D0B-28C07CFE0FE8}") = "VramMonitor-Tui", "VramMonitor-Tui\vram-tui.csproj", "{u2}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+	Debug|Any CPU = Debug|Any CPU
+	Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+	{u1}.Debug|Any CPU = {u1}.Debug|Any CPU
+	{u1}.Release|Any CPU = {u1}.Release|Any CPU
+	{u2}.Debug|Any CPU = {u2}.Debug|Any CPU
+	{u2}.Release|Any CPU = {u2}.Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+	HideSolutionInOutExplorer = false
+	EndGlobalSection
+EndGlobal
