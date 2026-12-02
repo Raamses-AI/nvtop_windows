@@ -1,0 +1,4 @@
+# llmwatch needs nothing beyond the Python standard library.
+# Install the tool itself with:  python -m pip install -e .
+# Tests additionally use pytest (optional; unittest works too):
+pytest>=7
