@@ -26,7 +26,8 @@ assumes a particular size.
 
 - One block per GPU, in driver index order: VRAM bar, used/total, utilization %,
   temperature, power draw, and two sparklines (utilization history, temperature
-  history).
+  history). Each sparkline fills the width the row has to spare, to a maximum of
+  180 frames, so a wide terminal shows three times the history it used to.
 - `ENGINES`: one line per inference process, deduplicated across GPUs. It knows
   strata, llama.cpp, ollama, vLLM, SGLang, text-gen-webui, TGI, TRT-LLM,
   ComfyUI and MLX from the process command line, and recovers the model/pack path,

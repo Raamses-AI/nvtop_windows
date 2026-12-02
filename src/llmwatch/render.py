@@ -24,6 +24,9 @@ ANSI_RE = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 
 MIN_COLS = 30
 COMPACT_COLS = 72
+# Three times the plot width used before: the util/temp sparklines are
+# the history you actually read, so they earn the width the row has to spare.
+SPARK_MAX = 180
 RESET = "\x1b[0m"
 
 BOLD = "\x1b[1m"
@@ -188,10 +191,10 @@ def render_device(dev, series: Dict[str, Series], pal: Palette, cols: int, cfg, 
         util_hist = series.get("util")
         temp_hist = series.get("temp")
         if util_hist is not None and cols > 40:
-            spark = util_hist.sparkline(min(cols - 6, 60), 0, 100)
+            spark = util_hist.sparkline(min(cols - 6, SPARK_MAX), 0, 100)
             rows.append(clip(GREY + "util  " + spark if pal.enabled else "util  " + spark, cols))
         if temp_hist is not None and cols > 40:
-            t = temp_hist.sparkline(min(cols - 7, 60), 25, 100)
+            t = temp_hist.sparkline(min(cols - 7, SPARK_MAX), 25, 100)
             rows.append(clip(GREY + "temp  " + t if pal.enabled else "temp  " + t, cols))
     return rows
 

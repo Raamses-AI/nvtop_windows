@@ -155,6 +155,28 @@ class ColorTests(unittest.TestCase):
         text = "\n".join(R.frame_lines(sample_view(), 120, 40, PLAIN, cfg))
         self.assertNotIn("temp  ", text)
 
+    def test_sparklines_are_three_times_the_old_plot_width(self):
+        dev = sample_view()["devices"][0]
+        hist = {}
+        for key in ("util", "temp"):
+            s = Series(240)
+            for v in range(200):
+                s.push(float(v % 100))
+            hist[key] = s
+        util = [x for x in R.render_device(dev, hist, R.Palette(False), 90, {}, True)
+                if x.startswith("util  ")][0]
+        temp = [x for x in R.render_device(dev, hist, R.Palette(False), 90, {}, True)
+                if x.startswith("temp  ")][0]
+        self.assertGreater(len(util) - len("util  "), 60)
+        self.assertLessEqual(len(util), 90)
+        self.assertGreater(len(temp) - len("temp  "), 60)
+        self.assertLessEqual(len(temp), 90)
+        # A very wide terminal still stops at SPARK_MAX, so the row cannot run
+        # past the screen on resize.
+        wide = [x for x in R.render_device(dev, hist, R.Palette(False), 400, {}, True)
+                if x.startswith("util  ")][0]
+        self.assertEqual(len(wide) - len("util  "), R.SPARK_MAX)
+
     def test_color_disabled_for_pipes(self):
         class NotATty:
             def isatty(self):
