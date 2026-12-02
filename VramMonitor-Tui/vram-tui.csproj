@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+    <AssemblyName>vram-tui</AssemblyName>
+    <RootNamespace>VramMonitor</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../VramMonitor/NvSmi.cs" />
+  </ItemGroup>
+</Project>
