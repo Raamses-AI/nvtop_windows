@@ -52,6 +52,14 @@ llmwatch --once                  # single snapshot, then exit
 llmwatch                          # live loop, Ctrl-C to quit
 ```
 
+If the `python3` on your PATH has no pip (a virtualenv or a locked system
+interpreter), install into your own environment and put the launcher on PATH:
+
+```bash
+python3 -m venv ~/.venvs/llmwatch && ~/.venvs/llmwatch/bin/pip install -e .
+ln -s ~/.venvs/llmwatch/bin/llmwatch ~/.local/bin/llmwatch
+```
+
 Windows PowerShell:
 
 ```powershell
