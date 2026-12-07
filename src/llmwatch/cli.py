@@ -30,6 +30,9 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("-s", "--smi", default=None, metavar="PATH",
                     help="path to nvidia-smi (default: probe PATH, then "
                          "C:\\Windows\\System32\\nvidia-smi.exe)")
+    ap.add_argument("--backend", default=None, metavar="NAME",
+                    help="data source: nvidia, amd (rocm-smi), or auto "
+                         "(default: auto, prefers nvidia)")
     ap.add_argument("-c", "--config", default="", metavar="FILE", help="JSON settings file")
     ap.add_argument("-i", "--interval", type=float, default=None, metavar="SEC",
                     help="seconds per frame (0.5 default)")
@@ -86,6 +89,25 @@ def overrides_from_args(args: argparse.Namespace) -> Dict[str, Any]:
         "frames": args.frames,
         "config_path": args.config or None,
     }
+
+
+def make_source(smi_path: Optional[str], backend: Optional[str] = None):
+    """Resolve --smi/--backend into a live source object, or None.
+
+    --backend decides which monitor to speak; --smi then overrides *where*
+    that monitor lives (an explicit path is never substituted). With no
+    --backend, auto probes NVIDIA first and falls back to AMD, so an
+    AMD-only host works out of the box and mixed rigs keep the old behaviour.
+    """
+    if backend is None:
+        backend = S.select_backend(explicit_path=smi_path, wanted=None)
+    if backend == "amd":
+        from .amd import RocmSource
+
+        exe = S.probe(smi_path, backend="amd")
+        return RocmSource(exe=exe) if exe else None
+    exe = S.probe(smi_path, backend="nvidia" if backend is None else backend)
+    return S.SmiSource(exe=exe) if exe else None
 
 
 def alert_rules(cfg: Dict[str, Any]) -> List[AlertRule]:
@@ -186,11 +208,12 @@ def build_view(snap: S.Snapshot, store: Dict[str, Dict[str, Series]], activity: 
         "error": snap.error,
         "ts": ts,
         "smi_version": snap.smi_version,
+        "backend": snap.backend,
     }
 
 
 def json_record(view: Dict[str, Any]) -> str:
-    out = {k: view[k] for k in ("ts", "smi_version", "error", "alert_on", "reasons", "activity")}
+    out = {k: view[k] for k in ("ts", "backend", "smi_version", "error", "alert_on", "reasons", "activity")}
     out["devices"] = [{k: d[k] for k in
                       ("index", "name", "used_mib", "total_mib", "util_pct", "temp_c", "power_w", "frac", "hot")}
                       for d in view["devices"]]
@@ -248,13 +271,22 @@ def main(argv: Optional[List[str]] = None) -> int:
         print("wrote %s" % args.write_config)
         return 0
 
-    exe = S.probe(args.smi)
-    if not exe:
-        print("llmwatch: nvidia-smi not found. Pass --smi PATH or install the NVIDIA driver.",
-              file=sys.stderr)
+    try:
+        backend = S.backend_of(args.backend)
+    except ValueError as exc:
+        print("llmwatch: %s" % exc, file=sys.stderr)
         return 3
-
-    source = S.SmiSource(exe=exe)
+    source = make_source(args.smi, backend)
+    if source is None:
+        if args.smi:
+            print("llmwatch: nvidia-smi not found at %s. Pass --smi PATH or "
+                  "install the NVIDIA driver." % args.smi, file=sys.stderr)
+        else:
+            wanted = backend or "auto"
+            print("llmwatch: no GPU monitor found for backend %r. "
+                  "Install the NVIDIA or AMD driver, pass --smi PATH, or pick "
+                  "--backend nvidia|amd." % wanted, file=sys.stderr)
+        return 3
     store: Dict[str, Dict[str, Series]] = {}
     activity = Activity()
     alerts = AlertEngine(rules=alert_rules(cfg))
@@ -303,4 +335,4 @@ def main(argv: Optional[List[str]] = None) -> int:
 
 
 __all__ = ["main", "build_parser", "build_view", "json_record", "alert_rules", "device_dicts",
-           "update_series", "frame_text", "overrides_from_args", "METRICS"]
+           "update_series", "frame_text", "overrides_from_args", "make_source", "METRICS"]

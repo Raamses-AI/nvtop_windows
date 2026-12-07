@@ -148,6 +148,58 @@ class FakeSmiTests(unittest.TestCase):
         self.assertIn("nvidia-smi", out + err)
 
 
+class AmdBackendTests(unittest.TestCase):
+    """The rocm-smi backend end to end through the CLI, fake binary."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.rocm = os.path.join(self.tmp.name, "rocm-smi")
+        fixtures.write_fake_rocm_smi(self.rocm)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_backend_amd_renders_amd_devices(self):
+        rc, out, _ = run_cli(["--backend", "amd", "-s", self.rocm,
+                              "--once", "--no-ansi", "--no-color"])
+        self.assertEqual(rc, 0)
+        self.assertIn("GPU 0", out)
+        self.assertIn("GPU 1", out)
+        self.assertIn(fixtures.AMD_CARD_SERIES, out)
+
+    def test_backend_amd_json_says_amd(self):
+        rc, out, _ = run_cli(["--backend", "amd", "-s", self.rocm,
+                              "--once", "--json", "--no-color"])
+        self.assertEqual(rc, 0)
+        record = json.loads(out.strip())
+        self.assertEqual(record["backend"], "amd")
+        self.assertEqual(len(record["devices"]), 2)
+        names = [e["family"] for e in record["engines"]]
+        self.assertIn("llama.cpp", names)
+
+    def test_unknown_backend_is_rejected(self):
+        rc, out, err = run_cli(["--backend", "cuda", "--once"])
+        self.assertEqual(rc, 3)
+        self.assertIn("unknown backend", out + err)
+
+    def test_env_var_selects_the_backend(self):
+        os.environ["LLMWATCH_BACKEND"] = "amd"
+        try:
+            rc, out, _ = run_cli(["-s", self.rocm, "--once", "--json", "--no-color"])
+        finally:
+            os.environ.pop("LLMWATCH_BACKEND", None)
+        self.assertEqual(rc, 0)
+        self.assertEqual(json.loads(out.strip())["backend"], "amd")
+
+    def test_amd_engines_come_through_the_same_pipeline(self):
+        # The KFD process line names llama-server; engine detection keys off
+        # the process name/cmdline, which for KFD rows is the name alone.
+        rc, out, _ = run_cli(["--backend", "amd", "-s", self.rocm,
+                              "--once", "--no-ansi", "--no-color"])
+        self.assertEqual(rc, 0)
+        self.assertIn("llama-server", out)
+
+
 @unittest.skipIf(POSIX_ONLY, "reads /proc, so POSIX only")
 class EngineEnrichmentTests(unittest.TestCase):
     """The LLM value-add end to end: a real process line becomes model info."""
