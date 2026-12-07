@@ -112,8 +112,18 @@ class SmiSourceErrorTests(unittest.TestCase):
         self.assertIn("nvidia-smi not found", snap.error)
 
     def test_timeout_reports_error(self):
-        src = sources.SmiSource(exe=sys.executable, timeout=0.001)
-        snap = src.snapshot()
+        if sys.platform == "win32":
+            self.skipTest("timeout stand-in is a POSIX script")
+        # The stand-in must hang for sure: python with nvidia-smi args exits
+        # with code 2 almost instantly, which races the timeout and made this
+        # test flaky. A script that sleeps always times out.
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "hang")
+            with open(path, "w") as fh:
+                fh.write("#!/bin/sh\nsleep 30\n")
+            os.chmod(path, 0o755)
+            src = sources.SmiSource(exe=path, timeout=0.5)
+            snap = src.snapshot()
         self.assertIn("timed out", snap.error)
 
 
