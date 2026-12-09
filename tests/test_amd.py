@@ -93,9 +93,9 @@ class PidParsingTests(unittest.TestCase):
         procs = amd.parse_pids(fixtures.AMD_PROC_OUTPUT)
         by_pid = {p.pid: p for p in procs}
         self.assertEqual(len(procs), 2)
-        self.assertAlmostEqual(by_pid[4242].used_mib, 22548578304 / 1048576.0)
-        self.assertEqual(by_pid[4242].uuid, "gpu:0")
-        self.assertEqual(by_pid[4242].name, "llama-server")
+        self.assertAlmostEqual(by_pid[999999911].used_mib, 22548578304 / 1048576.0)
+        self.assertEqual(by_pid[999999911].uuid, "gpu:0")
+        self.assertEqual(by_pid[999999911].name, "llama-server")
 
     def test_multi_gpu_row_becomes_one_row_per_gpu(self):
         text = ("KFD process information:\n"
@@ -114,7 +114,7 @@ class PidParsingTests(unittest.TestCase):
 class PidGpusParsingTests(unittest.TestCase):
     def test_rows_map_pid_to_gpu_indices(self):
         self.assertEqual(amd.parse_pidgpus(fixtures.AMD_PIDGPUS_OUTPUT),
-                         {4242: [0], 9001: [1]})
+                         {999999911: [0], 999999912: [1]})
 
     def test_missing_section_is_empty(self):
         self.assertEqual(amd.parse_pidgpus(""), {})

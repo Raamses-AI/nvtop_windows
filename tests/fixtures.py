@@ -129,8 +129,8 @@ AMD_PROC_OUTPUT = """\
 ================================== KFD Processes ===============================
 KFD process information:
 PID PROCESS NAME GPU(s) VRAM USED SDMA USED CU OCCUPANCY
-4242 llama-server 0 22548578304 0 0
-9001 python 1 1073741824 0 0
+999999911 llama-server 0 22548578304 0 0
+999999912 python 1 1073741824 0 0
 ============================== End of ROCm SMI Log =============================
 """
 
@@ -138,8 +138,8 @@ AMD_PIDGPUS_OUTPUT = """\
 ======================= ROCm System Management Interface =======================
 ================================ GPU(s) per PID ================================
 PID GPU(s)
-4242 0
-9001 1
+999999911 0
+999999912 1
 ============================== End of ROCm SMI Log =============================
 """
 
